@@ -220,21 +220,9 @@ function tagline(c){const nw=338,nh=212,r=rng(11);c.save();c.translate(540,1196)
   line('काँथा के संग,',40,-36,-.015,700);line('एक यादगार रंग!',40,14,.01,700);line('~ बसंत मेला 2026',32,68,-.02,400);
   c.restore()}
 function caption(c){
-  // sewn-on fabric label carrying the NTPC Farakka CSR logo
-  const lw=290,lh=166,lx=34,ly=32;
-  c.save();c.translate(lx+lw/2,ly+lh/2);c.rotate(-.035);c.translate(-lw/2,-lh/2);
-  c.shadowColor='rgba(40,25,10,.35)';c.shadowBlur=10;c.shadowOffsetY=4;c.fillStyle='#fbfaf5';c.fillRect(0,0,lw,lh);c.shadowColor='transparent';
-  const r=rng(5);for(let i=0;i<500;i++){c.fillStyle=`rgba(120,110,95,${r()*.08})`;c.fillRect(r()*lw,r()*lh,1.5,1.5)}
-  for(let y=0;y<lh;y+=3){c.fillStyle='rgba(0,0,0,.025)';c.fillRect(0,y,lw,1)}
-  if(LOGO){const k=Math.min((lw-60)/LOGO.width,(lh-48)/LOGO.height),w=Math.round(LOGO.width*k),h=Math.round(LOGO.height*k);c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.drawImage(LOGO_HQ(w,h),Math.round((lw-w)/2),Math.round((lh-h)/2),w,h)}
-  const m=c.getTransform();c.restore();
-  const pt=(x,y)=>[m.a*x+m.c*y+m.e,m.b*x+m.d*y+m.f];Q=[];
-  const edge=[[9,9],[lw-9,9],[lw-9,lh-9],[9,lh-9],[9,9]];
-  for(let i=0;i<4;i++){const[a,b]=[edge[i],edge[i+1]],L=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.floor(L/13);
-    for(let k=0;k<n;k++){const t1=k/n,t2=t1+.62/n;st(...pt(a[0]+(b[0]-a[0])*t1,a[1]+(b[1]-a[1])*t1),...pt(a[0]+(b[0]-a[0])*t2,a[1]+(b[1]-a[1])*t2),3.4,'#2e5c96')}}
-  drawItems(c,Q);Q=[];
-
-}
+  /* the NTPC Farakka CSR logo, straight on the cloth in the top-left corner (no label behind it) */
+  if(!LOGO)return;const w=236,h=Math.round(LOGO.height*w/LOGO.width),x=40,y=34;
+  c.save();c.setTransform(1,0,0,1,0,0);c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.drawImage(LOGO_HQ(w,h),x,y,w,h);c.restore()}
 
 /* =========== embroidery motifs (bagicha) =========== */
 const F={coral:'#e2453c',red:'#b3202e',pink:'#e2477e',lpink:'#f4a6b8',peach:'#f6a987',orange:'#f07c2a',mari:'#f5b02c',yellow:'#f7d54a',lemon:'#f3e57c',purple:'#7d4a9e',lilac:'#b79ad6',blue:'#2a5bb5',sky:'#6fb3e0',turq:'#2fa7a0',mint:'#9fd8c4',green:'#3f9a46',lime:'#9cc54a',olive:'#7a8b2f',dkgreen:'#2c5e35',cream:'#f6efd8',wine:'#7e1d3a',brown:'#6b3a1e'};
