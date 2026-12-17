@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Hindi&family=Mukta:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Hindi&family=Kalam:wght@400;700&family=Mukta:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#efe7da,#1c1714);--ink:light-dark(#2b1d16,#f3e9dc);--soft:light-dark(#6d5a4c,#c9b8a6);--card:light-dark(#fffdf8,#28211c);--line:light-dark(#e2d6c4,#3a3029);--mag:#a8204f;--magt:light-dark(#a8204f,#f084aa);--mar:#e9a23b;--ind:#2e5c96}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -118,7 +118,7 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
 {
 const $=id=>document.getElementById(id);
 const cv=$('cv'),ctx=cv.getContext('2d'),out=$('out'),hint=$('hint'),saveBtn=$('save'),againBtn=$('again');
-const W=1080,H=1350,HX=540,HY=670,HR=395,PW=900,PH=1100;
+const W=1080,H=1350,HX=540,HY=596,HR=418,PW=900,PH=1100;
 let style='garden',seed=7,photo=null,lastBlob=null,seg=null,segReady=null,busy=false,FAB={};
 
 function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -208,21 +208,21 @@ let LOGO=null;const LOGO_CACHE={};
 function LOGO_HQ(w,h){const k=w+'x'+h;if(LOGO_CACHE[k])return LOGO_CACHE[k];let src=LOGO,sw=LOGO.width,sh=LOGO.height;
   while(sw/2>w){const c=canvas(Math.round(sw/2),Math.round(sh/2)),x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(src,0,0,c.width,c.height);src=c;sw=c.width;sh=c.height}
   const o=canvas(w,h),x=o.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(src,0,0,w,h);return LOGO_CACHE[k]=o}
-function threadText(c,txt,font,x,y,col,lw,dash){
-  const o=canvas(W,140),oc=o.getContext('2d');oc.font=font;oc.textAlign='center';oc.textBaseline='middle';oc.lineCap='round';oc.lineJoin='round';if(dash){oc.setLineDash(dash);oc.lineWidth=lw;oc.strokeStyle='#000';oc.strokeText(txt,W/2,70)}else{oc.fillStyle='#000';oc.fillText(txt,W/2,70);oc.lineWidth=lw;oc.strokeStyle='#000';oc.strokeText(txt,W/2,70)}
-  const t=canvas(W,140),tc=t.getContext('2d');tc.fillStyle=col;tc.fillRect(0,0,W,140);
-  tc.strokeStyle=mix(col,-.45);tc.lineWidth=1.6;for(let i=-140;i<W;i+=4.5){tc.beginPath();tc.moveTo(i,0);tc.lineTo(i+140*.8,140);tc.stroke()}
-  tc.strokeStyle=mix(col,.4);tc.lineWidth=1;for(let i=-138;i<W;i+=4.5){tc.beginPath();tc.moveTo(i,0);tc.lineTo(i+140*.8,140);tc.stroke()}
-  tc.globalCompositeOperation='destination-in';tc.drawImage(o,0,0);
-  c.save();c.shadowColor='rgba(30,20,10,.5)';c.shadowBlur=3;c.shadowOffsetX=1.5;c.shadowOffsetY=2;c.drawImage(t,x-W/2,y-70);c.restore()}
-/* the Basant Mela tagline, stitched above the hoop */
-function tagline(c){const fit=(txt,font,max)=>{const x=canvas(4,4).getContext('2d');let px=parseInt(font.match(/(\d+)px/)[1]);x.font=font;while(x.measureText(txt).width>max&&px>20){px-=2;font=font.replace(/\d+px/,px+'px');x.font=font}return font};
-  threadText(c,'काँथा के संग, एक यादगार रंग!',fit('काँथा के संग, एक यादगार रंग!','400 60px "Tiro Devanagari Hindi","Noto Serif Devanagari","Kohinoor Devanagari",serif',W-180),W/2,82,'#a8204f',1.1);
-  threadText(c,'बसंत मेला 2026!',fit('बसंत मेला 2026!','700 40px Mukta,"Noto Sans Devanagari","Kohinoor Devanagari",sans-serif',W-180),W/2,146,'#2e5c96',.7)}
+/* the Basant Mela tagline, as a handwritten paper note tucked beside the logo label */
+function tagline(c){const nw=338,nh=212,r=rng(11);c.save();c.translate(306,1192);c.rotate(-.07);
+  c.shadowColor='rgba(40,25,10,.32)';c.shadowBlur=12;c.shadowOffsetY=5;c.fillStyle='#fffaf0';c.beginPath();c.moveTo(-nw/2,-nh/2);c.lineTo(nw/2,-nh/2+2);c.lineTo(nw/2-2,nh/2);c.lineTo(-nw/2+3,nh/2-1);c.closePath();c.fill();c.shadowColor='transparent';
+  for(let i=0;i<400;i++){c.fillStyle=`rgba(150,130,100,${r()*.07})`;c.fillRect(-nw/2+r()*nw,-nh/2+r()*nh,1.5,1.5)}
+  c.strokeStyle='rgba(90,130,190,.22)';c.lineWidth=1.2;for(let y=-nh/2+58;y<nh/2-10;y+=50){c.beginPath();c.moveTo(-nw/2+14,y+14);c.lineTo(nw/2-14,y+14);c.stroke()}
+  /* a strip of tape holding the note */
+  c.save();c.translate(0,-nh/2+2);c.rotate(.05);c.fillStyle='rgba(233,162,59,.55)';c.fillRect(-46,-14,92,28);c.restore();
+  const ink='#1d3570',font=(px,wt)=>`${wt||400} ${px}px Kalam,"Noto Sans Devanagari","Kohinoor Devanagari",cursive`;c.fillStyle=ink;c.textAlign='center';c.textBaseline='alphabetic';
+  const line=(t,px,y,rot,wt)=>{c.save();c.translate(r()*4-2,y);c.rotate(rot);c.font=font(px,wt);let k=px;while(c.measureText(t).width>nw-36&&k>18){k-=2;c.font=font(k,wt)}c.fillText(t,0,0);c.restore()};
+  line('काँथा के संग,',40,-36,-.015,700);line('एक यादगार रंग!',40,14,.01,700);line('~ बसंत मेला 2026',32,68,-.02,400);
+  c.restore()}
 function caption(c){
   // sewn-on fabric label carrying the NTPC Farakka CSR logo
-  const lw=344,lh=196,lx=HX-lw/2,ly=1124;
-  c.save();c.translate(lx+lw/2,ly+lh/2);c.rotate(-.025);c.translate(-lw/2,-lh/2);
+  const lw=330,lh=188,lx=736-lw/2,ly=1098;
+  c.save();c.translate(lx+lw/2,ly+lh/2);c.rotate(.03);c.translate(-lw/2,-lh/2);
   c.shadowColor='rgba(40,25,10,.35)';c.shadowBlur=10;c.shadowOffsetY=4;c.fillStyle='#fbfaf5';c.fillRect(0,0,lw,lh);c.shadowColor='transparent';
   const r=rng(5);for(let i=0;i<500;i++){c.fillStyle=`rgba(120,110,95,${r()*.08})`;c.fillRect(r()*lw,r()*lh,1.5,1.5)}
   for(let y=0;y<lh;y+=3){c.fillStyle='rgba(0,0,0,.025)';c.fillRect(0,y,lw,1)}
@@ -451,7 +451,7 @@ saveBtn.addEventListener('click',async()=>{if(!lastBlob)return;
 $('share').addEventListener('click',async()=>{const r=await shareFile();if(r==='no'){download();hint.textContent='Saved! Now share it from your Gallery.'}});
 if(!canShareFiles){$('share').hidden=true;$('done').classList.add('solo')}
 (async()=>{try{LOGO=await loadImg('logo.png')}catch(_){}
-  await Promise.race([Promise.all([document.fonts.load('64px "Tiro Devanagari Hindi"','काँथा'),document.fonts.load('700 44px Mukta','बसंत')]),new Promise(r=>setTimeout(r,2500))]).catch(()=>{});
+  await Promise.race([Promise.all([document.fonts.load('700 40px Kalam','काँथा'),document.fonts.load('40px Kalam','बसंत')]),new Promise(r=>setTimeout(r,2500))]).catch(()=>{});
   const tb=performance.now();buildSprites();FAB.c=makeFabric([236,228,212]);FAB.g=makeFabric([206,199,188]);SPEED=Math.max(.2,Math.min(1,175/(performance.now()-tb)));render();
   /* start loading the cut-out tool now, so it is ready by the time the selfie is taken */
   getSeg().then(()=>{if('serviceWorker'in navigator&&navigator.serviceWorker.controller)navigator.serviceWorker.controller.postMessage({cache:performance.getEntriesByType('resource').map(e=>e.name).filter(u=>u.startsWith(location.origin))})}).catch(()=>{})})();
