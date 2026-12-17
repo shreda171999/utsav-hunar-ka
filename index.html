@@ -118,7 +118,7 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
 {
 const $=id=>document.getElementById(id);
 const cv=$('cv'),ctx=cv.getContext('2d'),out=$('out'),hint=$('hint'),saveBtn=$('save'),againBtn=$('again');
-const W=1080,H=1350,HX=540,HY=585,HR=470,PW=900,PH=1100;
+const W=1080,H=1350,HX=540,HY=662,HR=430,PW=900,PH=1100;
 let style='garden',seed=7,photo=null,lastBlob=null,seg=null,segReady=null,busy=false,FAB={};
 
 function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -208,9 +208,20 @@ let LOGO=null;const LOGO_CACHE={};
 function LOGO_HQ(w,h){const k=w+'x'+h;if(LOGO_CACHE[k])return LOGO_CACHE[k];let src=LOGO,sw=LOGO.width,sh=LOGO.height;
   while(sw/2>w){const c=canvas(Math.round(sw/2),Math.round(sh/2)),x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(src,0,0,c.width,c.height);src=c;sw=c.width;sh=c.height}
   const o=canvas(w,h),x=o.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(src,0,0,w,h);return LOGO_CACHE[k]=o}
+function threadText(c,txt,font,x,y,col,lw,dash){
+  const o=canvas(W,140),oc=o.getContext('2d');oc.font=font;oc.textAlign='center';oc.textBaseline='middle';oc.lineCap='round';oc.lineJoin='round';if(dash){oc.setLineDash(dash);oc.lineWidth=lw;oc.strokeStyle='#000';oc.strokeText(txt,W/2,70)}else{oc.fillStyle='#000';oc.fillText(txt,W/2,70);oc.lineWidth=lw;oc.strokeStyle='#000';oc.strokeText(txt,W/2,70)}
+  const t=canvas(W,140),tc=t.getContext('2d');tc.fillStyle=col;tc.fillRect(0,0,W,140);
+  tc.strokeStyle=mix(col,-.45);tc.lineWidth=1.6;for(let i=-140;i<W;i+=4.5){tc.beginPath();tc.moveTo(i,0);tc.lineTo(i+140*.8,140);tc.stroke()}
+  tc.strokeStyle=mix(col,.4);tc.lineWidth=1;for(let i=-138;i<W;i+=4.5){tc.beginPath();tc.moveTo(i,0);tc.lineTo(i+140*.8,140);tc.stroke()}
+  tc.globalCompositeOperation='destination-in';tc.drawImage(o,0,0);
+  c.save();c.shadowColor='rgba(30,20,10,.5)';c.shadowBlur=3;c.shadowOffsetX=1.5;c.shadowOffsetY=2;c.drawImage(t,x-W/2,y-70);c.restore()}
+/* the Basant Mela tagline, stitched above the hoop */
+function tagline(c){const fit=(txt,font,max)=>{const x=canvas(4,4).getContext('2d');let px=parseInt(font.match(/(\d+)px/)[1]);x.font=font;while(x.measureText(txt).width>max&&px>20){px-=2;font=font.replace(/\d+px/,px+'px');x.font=font}return font};
+  threadText(c,'काँथा के संग, एक यादगार रंग!',fit('काँथा के संग, एक यादगार रंग!','400 64px "Tiro Devanagari Hindi","Noto Serif Devanagari","Kohinoor Devanagari",serif',W-90),W/2,64,'#a8204f',1.2);
+  threadText(c,'बसंत मेला 2026!',fit('बसंत मेला 2026!','700 44px Mukta,"Noto Sans Devanagari","Kohinoor Devanagari",sans-serif',W-90),W/2,126,'#2e5c96',.8)}
 function caption(c){
   // sewn-on fabric label carrying the NTPC Farakka CSR logo
-  const lw=362,lh=236,lx=HX-lw/2,ly=1104;
+  const lw=330,lh=200,lx=HX-lw/2,ly=1138;
   c.save();c.translate(lx+lw/2,ly+lh/2);c.rotate(-.025);c.translate(-lw/2,-lh/2);
   c.shadowColor='rgba(40,25,10,.35)';c.shadowBlur=10;c.shadowOffsetY=4;c.fillStyle='#fbfaf5';c.fillRect(0,0,lw,lh);c.shadowColor='transparent';
   const r=rng(5);for(let i=0;i<500;i++){c.fillStyle=`rgba(120,110,95,${r()*.08})`;c.fillRect(r()*lw,r()*lh,1.5,1.5)}
@@ -412,7 +423,7 @@ async function render(){
     const pc=Math.min(99,Math.round(i/items.length*100));hint.textContent=`Stitching… ${pc}%`;$('prog').style.width=pc+'%';await frame()}
   if(G0){const pc=canvas(W,H),px=pc.getContext('2d');px.drawImage(fab,0,0);px.globalCompositeOperation='multiply';px.globalAlpha=.92;px.setTransform(G0.T.s,0,0,G0.T.s,G0.T.dx,G0.T.dy);px.drawImage(G0.cut,0,0);
     px.globalCompositeOperation='destination-in';px.globalAlpha=1;px.drawImage(G0.hard,0,0);ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.beginPath();ctx.arc(HX,HY,HR,0,7);ctx.clip();ctx.drawImage(pc,0,0);ctx.restore()}
-  ctx.setTransform(1,0,0,1,0,0);hoop(ctx);caption(ctx);$('prog').style.width='100%';
+  ctx.setTransform(1,0,0,1,0,0);hoop(ctx);caption(ctx);tagline(ctx);$('prog').style.width='100%';
   await new Promise(r=>cv.toBlob(b=>{if(b){lastBlob=b;if(out.src.startsWith('blob:'))URL.revokeObjectURL(out.src);out.src=URL.createObjectURL(b);out.hidden=false;cv.hidden=true}r()},'image/jpeg',.92));
   busy=false;setBusy(false);$('bar').hidden=true;
   if(photo){hint.textContent=(photo.cut?'':'Tip: a plain background and good light work best. ')+'Tap Save photo to keep it. Share with #UtsavHunarKa';$('done').hidden=false}
@@ -440,6 +451,7 @@ saveBtn.addEventListener('click',async()=>{if(!lastBlob)return;
 $('share').addEventListener('click',async()=>{const r=await shareFile();if(r==='no'){download();hint.textContent='Saved! Now share it from your Gallery.'}});
 if(!canShareFiles){$('share').hidden=true;$('done').classList.add('solo')}
 (async()=>{try{LOGO=await loadImg('logo.png')}catch(_){}
+  await Promise.race([Promise.all([document.fonts.load('64px "Tiro Devanagari Hindi"','काँथा'),document.fonts.load('700 44px Mukta','बसंत')]),new Promise(r=>setTimeout(r,2500))]).catch(()=>{});
   const tb=performance.now();buildSprites();FAB.c=makeFabric([236,228,212]);FAB.g=makeFabric([206,199,188]);SPEED=Math.max(.2,Math.min(1,175/(performance.now()-tb)));render();
   /* start loading the cut-out tool now, so it is ready by the time the selfie is taken */
   getSeg().then(()=>{if('serviceWorker'in navigator&&navigator.serviceWorker.controller)navigator.serviceWorker.controller.postMessage({cache:performance.getEntriesByType('resource').map(e=>e.name).filter(u=>u.startsWith(location.origin))})}).catch(()=>{})})();
