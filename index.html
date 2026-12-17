@@ -217,7 +217,7 @@ function tagline(c){const nw=338,nh=212,r=rng(11);c.save();c.translate(540,1196)
   c.save();c.translate(0,-nh/2+2);c.rotate(.05);c.fillStyle='rgba(233,162,59,.55)';c.fillRect(-46,-14,92,28);c.restore();
   const ink='#1d3570',font=(px,wt)=>`${wt||400} ${px}px Kalam,"Noto Sans Devanagari","Kohinoor Devanagari",cursive`;c.fillStyle=ink;c.textAlign='center';c.textBaseline='alphabetic';
   const line=(t,px,y,rot,wt)=>{c.save();c.translate(r()*4-2,y);c.rotate(rot);c.font=font(px,wt);let k=px;while(c.measureText(t).width>nw-36&&k>18){k-=2;c.font=font(k,wt)}c.fillText(t,0,0);c.restore()};
-  line('काँथा के संग,',40,-36,-.015,700);line('एक यादगार रंग!',40,14,.01,700);line('~ बसंत मेला 2026',32,68,-.02,400);
+  line('काँथा के संग,',40,-36,-.015,700);line('उत्सव की उमंग',40,14,.01,700);line('~ बसंत मेला 2026',32,68,-.02,400);
   c.restore()}
 function caption(c){
   /* the NTPC Farakka CSR logo, straight on the cloth in the top-left corner (no label behind it) */
