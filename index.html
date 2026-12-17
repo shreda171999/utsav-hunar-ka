@@ -414,7 +414,7 @@ async function render(){
   ctx.setTransform(1,0,0,1,0,0);hoop(ctx);caption(ctx);tagline(ctx);$('prog').style.width='100%';
   await new Promise(r=>cv.toBlob(b=>{if(b){lastBlob=b;if(out.src.startsWith('blob:'))URL.revokeObjectURL(out.src);out.src=URL.createObjectURL(b);out.hidden=false;cv.hidden=true}r()},'image/jpeg',.92));
   busy=false;setBusy(false);$('bar').hidden=true;
-  if(photo){hint.textContent=(photo.cut?'':'Tip: a plain background and good light work best. ')+'Tap Save photo to keep it. Share with #UtsavHunarKa';$('done').hidden=false}
+  if(photo){COUNT('selfies');hint.textContent=(photo.cut?'':'Tip: a plain background and good light work best. ')+'Tap Save photo to keep it. Share with #UtsavHunarKa';$('done').hidden=false}
   else hint.textContent='Pick a style, then take your selfie facing the light.';
 }
 function setBusy(b){for(const id of['cam','gal'])$(id).disabled=b;for(const id of['l1','l2'])$(id).classList.toggle('dis',b);againBtn.disabled=b;for(const x of $('chips').children)x.disabled=b}
@@ -433,10 +433,13 @@ const fileOf=()=>new File([lastBlob],fname(),{type:'image/jpeg',lastModified:Dat
 const canShareFiles=(()=>{try{return!!(navigator.canShare&&navigator.share&&navigator.canShare({files:[new File([new Blob(['x'],{type:'image/jpeg'})],'t.jpg',{type:'image/jpeg'})]}))}catch(_){return false}})();
 async function shareFile(){if(!canShareFiles||!lastBlob)return'no';try{await navigator.share({files:[fileOf()]});return'ok'}catch(e){return e&&e.name==='AbortError'?'cancel':'no'}}
 function download(){const u=URL.createObjectURL(lastBlob),a=document.createElement('a');a.href=u;a.download=fname();a.rel='noopener';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),10000)}
-saveBtn.addEventListener('click',async()=>{if(!lastBlob)return;
+/* simple visit counter: only numbers (page opens, phones, selfies, saves). Nothing about the visitor, and never the photo. */
+const COUNT=k=>{try{if(navigator.webdriver||location.hostname!=='shreda171999.github.io')return;fetch('https://abacus.jasoncameron.dev/hit/utsav-hunar-ka-ntpc-farakka/'+k,{mode:'cors',credentials:'omit',keepalive:true,referrerPolicy:'no-referrer'}).catch(()=>{})}catch(_){}};
+COUNT('opens');try{if(!localStorage.getItem('uhk-seen')){localStorage.setItem('uhk-seen','1');COUNT('phones')}}catch(_){}
+saveBtn.addEventListener('click',async()=>{if(!lastBlob)return;COUNT('saves');
   if(isIOS){const r=await shareFile();if(r==='ok'){hint.textContent='Saved! Look in your Photos app.';return}if(r==='cancel'){hint.textContent='In the next screen, choose “Save Image”.';return}}
   download();hint.textContent=isIOS?'Saved to your Files app (Downloads). You can also press and hold the picture, then tap “Save to Photos”.':'Saved! Find it in your Gallery (Downloads folder).'});
-$('share').addEventListener('click',async()=>{const r=await shareFile();if(r==='no'){download();hint.textContent='Saved! Now share it from your Gallery.'}});
+$('share').addEventListener('click',async()=>{COUNT('shares');const r=await shareFile();if(r==='no'){download();hint.textContent='Saved! Now share it from your Gallery.'}});
 if(!canShareFiles){$('share').hidden=true;$('done').classList.add('solo')}
 (async()=>{try{LOGO=await loadImg('logo.png')}catch(_){}
   await Promise.race([Promise.all([document.fonts.load('700 40px Kalam','काँथा'),document.fonts.load('40px Kalam','बसंत')]),new Promise(r=>setTimeout(r,2500))]).catch(()=>{});

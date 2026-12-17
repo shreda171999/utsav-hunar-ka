@@ -1,6 +1,6 @@
 /* Keeps the page and the cut-out tool on the phone after the first visit,
    so it still works with weak or no mobile data. Nothing is ever uploaded. */
-const V = 'uhk-v2';
+const V = 'uhk-v3';
 const CORE = ['./', 'index.html', 'logo.png', 'mp/selfie_segmentation.js', 'mp/selfie_segmentation.binarypb', 'mp/selfie_segmentation.tflite'];
 
 self.addEventListener('install', e => {

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Utsav Hunar Ka – visitor numbers</title>
+<link rel="icon" type="image/png" href="logo.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#efe7da,#1c1714);--ink:light-dark(#2b1d16,#f3e9dc);--soft:light-dark(#6d5a4c,#c9b8a6);--card:light-dark(#fffdf8,#28211c);--line:light-dark(#e2d6c4,#3a3029);--mag:light-dark(#a8204f,#f084aa)}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,sans-serif}
+.top{background:#fff;padding:12px;text-align:center;border-bottom:3px dashed #a8204f}.top img{width:110px;height:auto}
+main{max-width:520px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:24px;margin:4px 0 4px;color:var(--mag)}p{color:var(--soft);margin:0 0 18px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.n{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.n b{display:block;font-size:38px;line-height:1.1;font-variant-numeric:tabular-nums}.n span{font-size:15px;color:var(--soft)}
+button{margin-top:18px;min-height:48px;padding:0 22px;border:0;border-radius:14px;background:#a8204f;color:#fff;font:700 17px system-ui,sans-serif}
+small{display:block;margin-top:16px;color:var(--soft)}
+</style>
+</head>
+<body>
+<div class="top"><img src="logo.png" alt="NTPC Farakka CSR" width="110" height="74"></div>
+<main>
+<h1>Visitor numbers</h1>
+<p>Counted since the counter was added. Only numbers are counted, never who visited or their photo.</p>
+<div class="grid" id="g"></div>
+<button id="r">Refresh</button>
+<small id="t"></small>
+</main>
+<script>
+const K=[['phones','different phones (people)'],['opens','times the page was opened'],['selfies','selfies turned into embroidery'],['saves','pictures saved'],['shares','pictures shared']];
+const g=document.getElementById('g');
+async function load(){g.innerHTML=K.map(([k,l])=>`<div class="n"><b id="v-${k}">…</b><span>${l}</span></div>`).join('');
+  await Promise.all(K.map(async([k])=>{let v='0';try{const r=await fetch('https://abacus.jasoncameron.dev/get/utsav-hunar-ka-ntpc-farakka/'+k,{cache:'no-store'});if(r.ok)v=(await r.json()).value.toLocaleString('en-IN');else if(r.status!==404)v='?'}catch(_){v='?'}document.getElementById('v-'+k).textContent=v}));
+  document.getElementById('t').textContent='Updated '+new Date().toLocaleString('en-IN')}
+document.getElementById('r').onclick=load;load();
+</script>
+</body>
+</html>
