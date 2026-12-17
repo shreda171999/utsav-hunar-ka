@@ -1,0 +1,10 @@
+{
+  "name": "ntpc-farakka-csr-standee",
+  "private": true,
+  "description": "Builds the Basant Mela 2026 vertical standee deck (PPTX)",
+  "scripts": {
+    "render": "node src/render.js",
+    "build": "node src/render.js && node src/build.js && python3 src/kiosk.py build/NTPC-Farakka-CSR-Stories-of-Change-Standee.pptx"
+  },
+  "dependencies": { "pptxgenjs": "^3.12.0" }
+}

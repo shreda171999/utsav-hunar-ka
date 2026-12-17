@@ -1,0 +1,9 @@
+node_modules/
+build/
+# Kept out of this public repo (it publishes to GitHub Pages): beneficiary photos,
+# names, quotes and phone numbers live only in these files.
+photos/
+src/slides.js
+src/qr.png
+src/*.woff2
+src/local.css
