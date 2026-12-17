@@ -118,7 +118,7 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
 {
 const $=id=>document.getElementById(id);
 const cv=$('cv'),ctx=cv.getContext('2d'),out=$('out'),hint=$('hint'),saveBtn=$('save'),againBtn=$('again');
-const W=1080,H=1350,HX=540,HY=596,HR=418,PW=900,PH=1100;
+const W=1080,H=1350,HX=540,HY=642,HR=410,PW=900,PH=1100;
 let style='garden',seed=7,photo=null,lastBlob=null,seg=null,segReady=null,busy=false,FAB={};
 
 function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -209,7 +209,7 @@ function LOGO_HQ(w,h){const k=w+'x'+h;if(LOGO_CACHE[k])return LOGO_CACHE[k];let 
   while(sw/2>w){const c=canvas(Math.round(sw/2),Math.round(sh/2)),x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(src,0,0,c.width,c.height);src=c;sw=c.width;sh=c.height}
   const o=canvas(w,h),x=o.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(src,0,0,w,h);return LOGO_CACHE[k]=o}
 /* the Basant Mela tagline, as a handwritten paper note tucked beside the logo label */
-function tagline(c){const nw=338,nh=212,r=rng(11);c.save();c.translate(306,1192);c.rotate(-.07);
+function tagline(c){const nw=338,nh=212,r=rng(11);c.save();c.translate(540,1196);c.rotate(-.03);
   c.shadowColor='rgba(40,25,10,.32)';c.shadowBlur=12;c.shadowOffsetY=5;c.fillStyle='#fffaf0';c.beginPath();c.moveTo(-nw/2,-nh/2);c.lineTo(nw/2,-nh/2+2);c.lineTo(nw/2-2,nh/2);c.lineTo(-nw/2+3,nh/2-1);c.closePath();c.fill();c.shadowColor='transparent';
   for(let i=0;i<400;i++){c.fillStyle=`rgba(150,130,100,${r()*.07})`;c.fillRect(-nw/2+r()*nw,-nh/2+r()*nh,1.5,1.5)}
   c.strokeStyle='rgba(90,130,190,.22)';c.lineWidth=1.2;for(let y=-nh/2+58;y<nh/2-10;y+=50){c.beginPath();c.moveTo(-nw/2+14,y+14);c.lineTo(nw/2-14,y+14);c.stroke()}
@@ -221,12 +221,12 @@ function tagline(c){const nw=338,nh=212,r=rng(11);c.save();c.translate(306,1192)
   c.restore()}
 function caption(c){
   // sewn-on fabric label carrying the NTPC Farakka CSR logo
-  const lw=330,lh=188,lx=736-lw/2,ly=1098;
-  c.save();c.translate(lx+lw/2,ly+lh/2);c.rotate(.03);c.translate(-lw/2,-lh/2);
+  const lw=290,lh=166,lx=34,ly=32;
+  c.save();c.translate(lx+lw/2,ly+lh/2);c.rotate(-.035);c.translate(-lw/2,-lh/2);
   c.shadowColor='rgba(40,25,10,.35)';c.shadowBlur=10;c.shadowOffsetY=4;c.fillStyle='#fbfaf5';c.fillRect(0,0,lw,lh);c.shadowColor='transparent';
   const r=rng(5);for(let i=0;i<500;i++){c.fillStyle=`rgba(120,110,95,${r()*.08})`;c.fillRect(r()*lw,r()*lh,1.5,1.5)}
   for(let y=0;y<lh;y+=3){c.fillStyle='rgba(0,0,0,.025)';c.fillRect(0,y,lw,1)}
-  if(LOGO){const k=Math.min((lw-72)/LOGO.width,(lh-58)/LOGO.height),w=Math.round(LOGO.width*k),h=Math.round(LOGO.height*k);c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.drawImage(LOGO_HQ(w,h),Math.round((lw-w)/2),Math.round((lh-h)/2),w,h)}
+  if(LOGO){const k=Math.min((lw-60)/LOGO.width,(lh-48)/LOGO.height),w=Math.round(LOGO.width*k),h=Math.round(LOGO.height*k);c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.drawImage(LOGO_HQ(w,h),Math.round((lw-w)/2),Math.round((lh-h)/2),w,h)}
   const m=c.getTransform();c.restore();
   const pt=(x,y)=>[m.a*x+m.c*y+m.e,m.b*x+m.d*y+m.f];Q=[];
   const edge=[[9,9],[lw-9,9],[lw-9,lh-9],[9,lh-9],[9,9]];
