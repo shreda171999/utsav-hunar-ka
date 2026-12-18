@@ -3,7 +3,9 @@
 Usage:  python3 make_activities.py <output folder> <fonts folder> <logo.png> [seed]
 Writes one PNG per sheet (A4 portrait, 300 dpi), an answer sheet, and all of them in one PDF.
 The kantha theme follows tools/make_qr_bw.py: running-stitch borders, french knots, lazy-daisy flowers.
-A different seed gives new mazes, word grid and tangled threads.
+A different seed gives new mazes, word grids, threads and sudokus.
+Set 1 is the kantha and jute crafts; set 2 is NTPC Farakka's other CSR work (health and eye camps,
+Swachhata, the Girl Empowerment Mission, saving power, village roads) plus a picture sudoku.
 """
 import math, os, random, sys
 from collections import deque
@@ -424,13 +426,14 @@ def sheet_jute_maze(M):
 WORDS = ['KANTHA', 'JUTE', 'NEEDLE', 'THREAD', 'STITCH', 'HOOP', 'BASANT', 'MELA', 'HUNAR', 'UTSAV',
          'ARTISAN', 'FLOWER', 'SKILL', 'FARAKKA', 'MOTIF', 'LOTUS']
 
-def word_grid(n=14):
+def word_grid(n=14, words=None):
+    words = words or WORDS
     dirs = [(0, 1), (1, 0), (1, 1), (-1, 1)]   # right, down, diagonal down, diagonal up: easy for children
     for _ in range(2000):
         g = [[None] * n for _ in range(n)]
         placed = {}
         ok = True
-        for w in sorted(WORDS, key=len, reverse=True):
+        for w in sorted(words, key=len, reverse=True):
             for _ in range(400):
                 dr, dc = random.choice(dirs)
                 r, c = random.randrange(n), random.randrange(n)
@@ -482,17 +485,18 @@ def sheet_word_hunt(G_):
     s = 112
     x0, y0 = (W - n * s) / 2, 1080
     draw_word_grid(p, x0, y0, s, g, placed)
-    ytop = y0 + n * s + 100
+    word_list(p, WORDS, y0 + n * s + 100)
+    return p
+
+def word_list(p, words, ytop, per=4, step=92):
+    """tick-box list of the words to find"""
     font = F('Mukta-Bold.ttf', 58)
-    words = WORDS
-    per = 4
     colw = (W - 440) / per
     for i, w in enumerate(words):
         cx = 250 + (i % per) * colw
-        cy = ytop + (i // per) * 92
+        cy = ytop + (i // per) * step
         p.run(rrect_pts(cx, cy + 14, cx + 52, cy + 66, 10, 4), dash=12, gap=8, width=5, closed=True)
         p.d.text((cx + 80, cy), w, font=font, fill=K)
-    return p
 
 
 # =====================================================================
@@ -790,6 +794,509 @@ def sheet_answers(CM, RM, WG, CW, perm, kinds):
     return p
 
 
+# =====================================================================
+# SET 2: NTPC Farakka's other CSR work
+# =====================================================================
+
+def heart(p, x, y, s, fill=255, w=8):
+    pts = [(x + s * 16 * math.sin(t) ** 3 / 17, y - s * (13 * math.cos(t) - 5 * math.cos(2 * t) - 2 * math.cos(3 * t) - math.cos(4 * t)) / 17)
+           for t in [2 * math.pi * i / 80 for i in range(81)]]
+    p.d.polygon(pts, fill=fill)
+    p.d.line(pts, fill=K, width=w, joint='curve')
+
+def glasses(p, x, y, s, w=7):
+    for dx in (-1, 1):
+        p.d.ellipse([x + dx * s * 0.55 - s * 0.4, y - s * 0.32, x + dx * s * 0.55 + s * 0.4, y + s * 0.32], fill=255, outline=K, width=w)
+    p.d.arc([x - s * 0.2, y - s * 0.25, x + s * 0.2, y + s * 0.1], 200, 340, fill=K, width=w)
+
+# ---------------- 7. Health camp maze ----------------
+def van(p, x, y, s):
+    """mobile health van facing right; (x, y) = ground under the middle"""
+    d = p.d
+    d.rounded_rectangle([x - s, y - s * 0.75, x + s * 0.45, y - s * 0.12], radius=s * 0.08, fill=255, outline=K, width=9)
+    cab = [(x + s * 0.45, y - s * 0.6), (x + s * 0.72, y - s * 0.6), (x + s * 0.95, y - s * 0.35), (x + s * 0.95, y - s * 0.12), (x + s * 0.45, y - s * 0.12)]
+    d.polygon(cab, fill=255)
+    d.line(cab + [cab[0]], fill=K, width=9, joint='curve')
+    d.polygon([(x + s * 0.55, y - s * 0.52), (x + s * 0.7, y - s * 0.52), (x + s * 0.85, y - s * 0.35), (x + s * 0.55, y - s * 0.35)], outline=K, width=6)
+    heart(p, x - s * 0.28, y - s * 0.46, s * 0.2, fill=K, w=4)
+    for wx in (x - s * 0.62, x + s * 0.6):
+        d.ellipse([wx - s * 0.17, y - s * 0.3, wx + s * 0.17, y + s * 0.04], fill=K)
+        d.ellipse([wx - s * 0.07, y - s * 0.2, wx + s * 0.07, y - s * 0.06], fill=255)
+    p.run([(x - s * 1.2, y + s * 0.06), (x + s * 1.15, y + s * 0.06)], dash=22, gap=12, width=6)
+
+def tent(p, x, y, w, h):
+    """village health and eye camp tent; (x, y) = ground under the middle"""
+    d = p.d
+    top = (x, y - h)
+    d.polygon([top, (x - w / 2, y), (x + w / 2, y)], fill=255)
+    d.line([top, (x - w / 2, y), (x + w / 2, y), top], fill=K, width=10, joint='curve')
+    d.polygon([(x, y - h * 0.5), (x - w * 0.13, y), (x + w * 0.13, y)], fill=K)
+    d.line([top, (x, y - h - 90)], fill=K, width=8)
+    d.polygon([(x, y - h - 90), (x + 80, y - h - 68), (x, y - h - 46)], fill=255, outline=K)
+    d.line([(x, y - h - 90), (x + 80, y - h - 68), (x, y - h - 46)], fill=K, width=6)
+    heart(p, x - w * 0.24, y - h * 0.32, 52, fill=255, w=6)
+    glasses(p, x + w * 0.25, y - h * 0.3, 52, w=6)
+    # sign board
+    sx, sy = x - w / 2 - 330, y - 300
+    d.rectangle([sx, sy, sx + 300, sy + 150], fill=255, outline=K, width=8)
+    d.line([(sx + 150, sy + 150), (sx + 150, y)], fill=K, width=10)
+    p.centre(sy + 12, 'स्वास्थ्य एवं', F('Mukta-ExtraBold.ttf', 46), x=sx + 150)
+    p.centre(sy + 72, 'नेत्र शिविर', F('Mukta-ExtraBold.ttf', 46), x=sx + 150)
+
+def sheet_health_maze(M):
+    p = Page()
+    p.frame('स्वास्थ्य शिविर', 'To the Health Camp', 'मोबाइल हेल्थ वैन को गाँव के स्वास्थ्य शिविर तक पहुँचाओ!',
+            'Drive the mobile health van to the village health and eye camp.')
+    rows, cols, adj = M
+    s = 120
+    x0, y0 = (W - cols * s) / 2, 1290
+    draw_rect_maze(p, x0, y0, s, rows, cols, adj)
+    van(p, x0 + 160, y0 - 110, 150)
+    p.tilted('Start', F('Kalam-Bold.ttf', 74), x0 + 480, y0 - 190, 5)
+    ex = x0 + cols * s - s / 2
+    p.run([(ex, y0 + rows * s + 20), (ex, y0 + rows * s + 90)], dash=20, gap=12, width=8)
+    tent(p, ex - 260, y0 + rows * s + 560, 480, 360)
+    return p
+
+# ---------------- 8. Sort the waste (Swachhata) ----------------
+def item_banana(p, x, y):
+    top, bot = [], []
+    for i in range(31):
+        t = i / 30
+        a = math.radians(150 - 120 * t)
+        cx_, cy_ = x + 250 * math.cos(a), y - 190 + 250 * math.sin(a)
+        th = 48 * math.sin(math.pi * t) ** 0.7 + 5
+        top.append((cx_ - math.cos(a) * th, cy_ - math.sin(a) * th))
+        bot.append((cx_ + math.cos(a) * th, cy_ + math.sin(a) * th))
+    poly = top + bot[::-1]
+    p.d.polygon(poly, fill=255)
+    p.d.line(poly + [poly[0]], fill=K, width=9, joint='curve')
+    mid = [((u[0] + v[0]) / 2, (u[1] + v[1]) / 2) for u, v in zip(top, bot)][5:26]
+    p.run(mid, dash=18, gap=12, width=5)
+    ex, ey = top[-1]
+    p.d.line([(ex, ey), (ex + 22, ey - 30)], fill=K, width=14)
+    return 'Banana peel', 'केले का छिलका', 'wet'
+
+def item_apple(p, x, y):
+    pts = smooth([(x - 75, y - 95), (x - 40, y - 60), (x - 28, y), (x - 40, y + 60), (x - 75, y + 95), (x, y + 105),
+                  (x + 75, y + 95), (x + 40, y + 60), (x + 28, y), (x + 40, y - 60), (x + 75, y - 95), (x, y - 105), (x - 75, y - 95)], 8)
+    p.d.polygon(pts, fill=255)
+    p.d.line(pts, fill=K, width=9, joint='curve')
+    p.d.line([(x, y - 105), (x + 10, y - 160)], fill=K, width=9)
+    p.satin_leaf(x + 10, y - 150, math.radians(-30), 70, 32, w=5)
+    for dy in (-14, 14):
+        p.d.polygon(ellipse_pts(x, y + dy, 9, 15, 0), fill=K)
+    return 'Apple core', 'सेब का बचा भाग', 'wet'
+
+def item_flowers(p, x, y):
+    for dx, r in ((-50, 55), (55, 48)):
+        p.run([(x + dx, y + 110), (x + dx * 0.6, y + 20)], dash=18, gap=10, width=7)
+        p.lazy_daisy(x + dx, y - 20 + abs(dx) * 0.2, r, 6, dx * 0.01, w=7)
+    p.satin_leaf(x, y + 90, math.radians(-120), 70, 30, w=5)
+    return 'Old flowers', 'बासी फूल', 'wet'
+
+def item_leaves(p, x, y):
+    for ang, L in ((-150, 130), (-95, 150), (-40, 130)):
+        p.satin_leaf(x, y + 90, math.radians(ang), L, 60, w=6)
+    return 'Fallen leaves', 'सूखे पत्ते', 'wet'
+
+def item_bottle(p, x, y):
+    d = p.d
+    d.rectangle([x - 22, y - 150, x + 22, y - 125], fill=K)
+    body = smooth([(x - 22, y - 125), (x - 22, y - 95), (x - 60, y - 55), (x - 60, y + 110), (x + 60, y + 110), (x + 60, y - 55), (x + 22, y - 95), (x + 22, y - 125)], 6)
+    d.polygon(body, fill=255)
+    d.line(body, fill=K, width=9, joint='curve')
+    d.rectangle([x - 60, y - 10, x + 60, y + 45], outline=K, width=7)
+    return 'Plastic bottle', 'प्लास्टिक की बोतल', 'dry'
+
+def item_paper(p, x, y):
+    d = p.d
+    d.polygon([(x - 95, y - 105), (x + 80, y - 115), (x + 100, y + 95), (x - 80, y + 105)], fill=255, outline=K)
+    d.line([(x - 95, y - 105), (x + 80, y - 115), (x + 100, y + 95), (x - 80, y + 105), (x - 95, y - 105)], fill=K, width=8)
+    d.rectangle([x - 115, y - 125, x + 70, y + 85], fill=255, outline=K, width=9)
+    d.text((x - 95, y - 120), 'NEWS', font=F('Mukta-ExtraBold.ttf', 52), fill=K)
+    for yy in range(int(y - 30), int(y + 75), 22):
+        d.line([(x - 95, yy), (x + 50, yy)], fill=G, width=6)
+    return 'Newspaper', 'अख़बार', 'dry'
+
+def item_can(p, x, y):
+    d = p.d
+    d.rectangle([x - 65, y - 95, x + 65, y + 95], fill=255)
+    d.line([(x - 65, y - 95), (x - 65, y + 95)], fill=K, width=9)
+    d.line([(x + 65, y - 95), (x + 65, y + 95)], fill=K, width=9)
+    d.arc([x - 65, y + 70, x + 65, y + 120], 0, 180, fill=K, width=9)
+    d.ellipse([x - 65, y - 120, x + 65, y - 70], fill=255, outline=K, width=9)
+    d.ellipse([x - 20, y - 103, x + 20, y - 87], outline=K, width=5)
+    for yy in (y - 50, y + 50):
+        d.arc([x - 65, yy - 20, x + 65, yy + 20], 0, 180, fill=G, width=6)
+    return 'Tin can', 'टिन का डिब्बा', 'dry'
+
+def item_box(p, x, y):
+    d = p.d
+    f = [(x - 100, y - 40), (x + 50, y - 40), (x + 50, y + 105), (x - 100, y + 105)]
+    t = [(x - 100, y - 40), (x - 45, y - 100), (x + 105, y - 100), (x + 50, y - 40)]
+    sd = [(x + 50, y - 40), (x + 105, y - 100), (x + 105, y + 45), (x + 50, y + 105)]
+    for poly in (f, t, sd):
+        d.polygon(poly, fill=255)
+        d.line(poly + [poly[0]], fill=K, width=9, joint='curve')
+    d.line([(x - 72, y - 70), (x + 78, y - 70)], fill=G, width=12)
+    return 'Cardboard box', 'गत्ते का डिब्बा', 'dry'
+
+WASTE = [item_banana, item_bottle, item_flowers, item_paper, item_can, item_apple, item_box, item_leaves]
+
+def bin_(p, x, y, hi, en, sub, kind):
+    d = p.d
+    w, h = 560, 420
+    body = [(x - w / 2, y - h), (x + w / 2, y - h), (x + w / 2 - 50, y), (x - w / 2 + 50, y)]
+    d.polygon(body, fill=255)
+    d.line(body + [body[0]], fill=K, width=12, joint='curve')
+    d.rounded_rectangle([x - w / 2 - 30, y - h - 60, x + w / 2 + 30, y - h], radius=16, fill=255, outline=K, width=12)
+    d.rounded_rectangle([x - 70, y - h - 100, x + 70, y - h - 60], radius=14, outline=K, width=10)
+    p.centre(y - h + 30, hi, F('Mukta-ExtraBold.ttf', 74), x=x)
+    p.centre(y - h + 125, en, F('Mukta-ExtraBold.ttf', 64), x=x)
+    p.centre(y - h + 205, sub, F('Mukta-SemiBold.ttf', 42), x=x)
+    if kind == 'wet':
+        p.satin_leaf(x - 70, y - 70, math.radians(-25), 140, 60, w=6)
+    else:
+        p.d.rectangle([x - 14, y - 160, x + 14, y - 145], fill=K)
+        p.d.rounded_rectangle([x - 34, y - 145, x + 34, y - 40], radius=14, outline=K, width=7)
+
+def sheet_waste():
+    p = Page()
+    p.frame('कचरा कहाँ जाए?', 'Sort the Waste', 'हर चीज़ से सही डिब्बे तक लाइन खींचो: गीला या सूखा?',
+            'Swachhata! Draw a line from each item to the right bin: wet or dry?')
+    xs = [W * (k + 0.5) / 4 * 0.84 + W * 0.08 for k in range(4)]
+    f1, f2 = F('Mukta-Bold.ttf', 46), F('Mukta-SemiBold.ttf', 42)
+    for i, fn in enumerate(WASTE):
+        x, y = xs[i % 4], 1260 + (i // 4) * 600
+        en, hi, _ = fn(p, x, y)
+        p.centre(y + 150, en, f1, x=x)
+        p.centre(y + 205, hi, f2, x=x)
+        p.knot(x, y + 285, 14)
+    bin_(p, W * 0.29, 3060, 'गीला कचरा', 'WET', 'हरा डिब्बा · Green bin', 'wet')
+    bin_(p, W * 0.71, 3060, 'सूखा कचरा', 'DRY', 'नीला डिब्बा · Blue bin', 'dry')
+    for x in (W * 0.29, W * 0.71):
+        p.knot(x, 2560, 14)
+    return p
+
+# ---------------- 9. Dream big (Girl Empowerment Mission) ----------------
+CAREERS = ['DOCTOR', 'PILOT', 'TEACHER', 'ENGINEER', 'SCIENTIST', 'ARTIST', 'NURSE', 'POLICE',
+           'FARMER', 'ATHLETE', 'LAWYER', 'LEADER']
+
+def sheet_dream(G_):
+    p = Page()
+    p.frame('सपनों की उड़ान', 'Dream Big', 'लड़कियाँ कुछ भी बन सकती हैं! ये पेशे खोजो।',
+            'Girl Empowerment Mission: girls can be anything! Find these careers.')
+    g, placed = G_
+    n = len(g)
+    s = 100
+    x0, y0 = (W - n * s) / 2, 1060
+    draw_word_grid(p, x0, y0, s, g, placed)
+    word_list(p, CAREERS, y0 + n * s + 80, step=86)
+    by = y0 + n * s + 80 + 3 * 86 + 50
+    p.run(rrect_pts(230, by, W - 230, 3150, 40), dash=30, gap=18, width=8, closed=True)
+    p.d.text((280, by + 30), 'मेरा सपना: बड़े होकर ____________ बनना!', font=F('Kalam-Bold.ttf', 64), fill=K)
+    p.d.text((280, by + 120), 'My dream: when I grow up I will be a ____________. Draw it here!', font=F('Mukta-SemiBold.ttf', 46), fill=60)
+    p.lazy_daisy(W - 340, 3030, 60, 6, 0.2, w=7)
+    return p
+
+# ---------------- 10. Light it up (dot to dot, save power) ----------------
+def bulb_points(cx, cy, r):
+    pts = [(cx + r * math.cos(math.radians(a)), cy + r * math.sin(math.radians(a))) for a in range(120, 421, 12)]   # glass, left to right over the top
+    pts += [(cx + r * 0.38, cy + r * 1.1), (cx + r * 0.33, cy + r * 1.3)]                                           # neck, right
+    pts += [(cx + r * 0.33, cy + r * 1.75), (cx + r * 0.13, cy + r * 1.92), (cx - r * 0.13, cy + r * 1.92), (cx - r * 0.33, cy + r * 1.75)]  # cap
+    pts += [(cx - r * 0.33, cy + r * 1.3), (cx - r * 0.38, cy + r * 1.1)]                                           # neck, left
+    return pts
+
+def sheet_bulb():
+    p = Page()
+    p.frame('बत्ती जलाओ', 'Light It Up', 'बिंदुओं को गिनती के क्रम से जोड़ो!',
+            'Join the dots in order from 1, then back to 1. What did you make?')
+    cx, cy, r = W / 2, 1700, 470
+    pts = bulb_points(cx, cy, r)
+    # hints already stitched: filament and the screw threads
+    p.run([(cx - r * 0.2, cy + r * 1.1), (cx - r * 0.2, cy + r * 0.3)], dash=18, gap=12, width=6)
+    p.run([(cx + r * 0.2, cy + r * 1.1), (cx + r * 0.2, cy + r * 0.3)], dash=18, gap=12, width=6)
+    zz = [(cx - r * 0.2 + r * 0.4 * i / 8, cy + r * 0.3 - (r * 0.12 if i % 2 else 0)) for i in range(9)]
+    p.line(zz, width=7)
+    for k in range(3):
+        yy = cy + r * (1.42 + 0.11 * k)
+        p.run([(cx - r * 0.3, yy), (cx + r * 0.3, yy + r * 0.05)], dash=20, gap=12, width=6)
+    f = F('Mukta-Bold.ttf', 44)
+    ox, oy = cx, cy + r * 0.55
+    for i, (x, y) in enumerate(pts):
+        p.knot(x, y, 13)
+        dx, dy = x - ox, y - oy
+        L = math.hypot(dx, dy) or 1
+        tx, ty = x + dx / L * 58, y + dy / L * 50
+        p.d.text((tx, ty), str(i + 1), font=f, fill=K, anchor='mm')
+    # rays to colour once it is lit
+    for a in range(195, 346, 30):
+        a = math.radians(a)
+        p.run([(cx + math.cos(a) * (r + 120), cy + math.sin(a) * (r + 120)), (cx + math.cos(a) * (r + 200), cy + math.sin(a) * (r + 200))], dash=20, gap=12, width=8)
+    by = 2780
+    p.run(rrect_pts(300, by, W - 300, by + 330, 40), dash=30, gap=18, width=8, closed=True)
+    p.centre(by + 40, 'बिजली बचाओ!', F('Kalam-Bold.ttf', 84))
+    p.centre(by + 160, 'कमरे से निकलते समय बत्ती और पंखा बंद करो।', F('Mukta-Bold.ttf', 56))
+    p.centre(by + 240, 'Save power: switch off lights and fans when you leave the room.', F('Mukta-SemiBold.ttf', 46), fill=60)
+    return p
+
+# ---------------- 11. Village walk (map and directions) ----------------
+MX0, MY0, MDX, MDY, MC, MR = 300, 1120, 330, 280, 6, 5
+PLACES = {  # intersection: (English, Hindi, where the label sits)
+    (0, 0): ('Bus stop', 'बस स्टॉप', 'dr'),
+    (2, 0): ('Panchayat', 'पंचायत भवन', 'dr'),
+    (1, 1): ('School', 'विद्यालय', 'ur'),
+    (5, 1): ('Ganga ghat', 'गंगा घाट', 'ul'),
+    (3, 2): ('Health camp', 'स्वास्थ्य शिविर', 'ur'),
+    (0, 3): ('Kantha centre', 'काँथा केंद्र', 'ur'),
+    (2, 3): ('Market', 'बाज़ार', 'ur'),
+    (5, 3): ('Water tank', 'पानी की टंकी', 'ul'),
+    (4, 4): ('Playground', 'खेल मैदान', 'ur'),
+}
+START = (0, 4)
+DIRS = {'E': (1, 0, 'East', 'पूर्व'), 'W': (-1, 0, 'West', 'पश्चिम'), 'N': (0, -1, 'North', 'उत्तर'), 'S': (0, 1, 'South', 'दक्षिण')}
+TRIPS = [[(2, 'E'), (1, 'N')], [(3, 'N'), (1, 'E')], [(4, 'E'), (2, 'N'), (1, 'W')], [(4, 'N'), (2, 'E')]]
+
+def trip_end(trip):
+    c, r = START
+    for n, k in trip:
+        c, r = c + DIRS[k][0] * n, r + DIRS[k][1] * n
+        assert 0 <= c < MC and 0 <= r < MR
+    assert (c, r) in PLACES, (trip, (c, r))
+    return (c, r)
+
+def mpos(c, r, x0=MX0, y0=MY0, dx=MDX, dy=MDY):
+    return x0 + c * dx, y0 + r * dy
+
+def pin(p, x, y, s=1.0):
+    pts = [(x, y)] + [(x + math.cos(a) * 34 * s, y - 62 * s + math.sin(a) * 34 * s) for a in [math.radians(t) for t in range(150, 391, 10)]] + [(x, y)]
+    p.d.polygon(pts, fill=K)
+    p.d.ellipse([x - 13 * s, y - 75 * s, x + 13 * s, y - 49 * s], fill=255)
+
+def star(p, x, y, R_, fill=K):
+    pts = [(x + math.cos(math.radians(-90 + 36 * i)) * (R_ if i % 2 == 0 else R_ * 0.42),
+            y + math.sin(math.radians(-90 + 36 * i)) * (R_ if i % 2 == 0 else R_ * 0.42)) for i in range(10)]
+    p.d.polygon(pts, fill=fill, outline=K)
+
+def house(p, x, y, s=1.0):
+    p.d.rectangle([x - 40 * s, y - 40 * s, x + 40 * s, y + 30 * s], fill=255, outline=K, width=6)
+    p.d.polygon([(x - 55 * s, y - 38 * s), (x, y - 85 * s), (x + 55 * s, y - 38 * s)], fill=K)
+    p.d.rectangle([x - 12 * s, y - 5 * s, x + 12 * s, y + 30 * s], fill=K)
+
+def tree(p, x, y, s=1.0):
+    p.d.line([(x, y + 40 * s), (x, y)], fill=K, width=8)
+    p.d.ellipse([x - 38 * s, y - 70 * s, x + 38 * s, y + 6 * s], fill=255, outline=K, width=7)
+
+def draw_map(p, labels=True, route=None, x0=MX0, y0=MY0, dx=MDX, dy=MDY, sc=1.0):
+    d = p.d
+    xr = x0 + (MC - 1) * dx
+    # river Ganga down the right side
+    gx = xr + 120 * sc
+    for k in range(6):
+        pts = [(gx + k * 30 * sc + 14 * sc * math.sin(t / 40), t) for t in range(int(y0 - 120 * sc), int(y0 + (MR - 1) * dy + 120 * sc), 6)]
+        d.line(pts, fill=K if k in (0, 5) else G, width=int(7 * sc) if k in (0, 5) else int(4 * sc))
+    if labels:
+        p.tilted('गंगा', F('Kalam-Bold.ttf', 60), gx + 80 * sc, y0 + 2 * dy, 90)
+    # roads: black band with a white middle gives two kerb lines and clean crossings
+    rw = 70 * sc
+    for pass_, (col, wd) in enumerate([(K, rw + 12 * sc), (255, rw - 6 * sc)]):
+        for r in range(MR):
+            y = y0 + r * dy
+            d.line([(x0 - 90 * sc, y), (xr + 60 * sc, y)], fill=col, width=int(wd))
+        for c in range(MC):
+            x = x0 + c * dx
+            d.line([(x, y0 - 90 * sc), (x, y0 + (MR - 1) * dy + 90 * sc)], fill=col, width=int(wd))
+    if not labels:
+        return
+    used = set()
+    for (c, r), (en, hi, where) in PLACES.items():
+        bx = c if 'r' in where else c - 1
+        by = r if 'd' in where else r - 1
+        used.add((bx, by))
+    for bx in range(-1, MC - 1):
+        for by in range(-1, MR):
+            if (bx, by) in used or bx < 0 or by < 0 or by >= MR - 1:
+                continue
+            cx, cy = x0 + bx * dx + dx / 2, y0 + by * dy + dy / 2
+            if (bx * 3 + by) % 2:
+                house(p, cx - 50, cy + 30, 0.9); tree(p, cx + 70, cy + 20, 0.9)
+            else:
+                tree(p, cx - 60, cy + 25, 0.9); house(p, cx + 55, cy + 35, 0.9)
+    f1, f2 = F('Mukta-ExtraBold.ttf', 38), F('Mukta-Bold.ttf', 36)
+    for (c, r), (en, hi, where) in PLACES.items():
+        x, y = mpos(c, r)
+        bx0 = x + 48 if 'r' in where else x - dx + 48
+        by0 = y + 48 if 'd' in where else y - dy + 52
+        cxl = bx0 if 'r' in where else bx0 + dx - 96          # label corner nearest the pin
+        cyl = by0 if 'd' in where else by0 + dy - 104
+        p.run([(x, y), (cxl, cyl)], dash=12, gap=8, width=6)
+        d.rounded_rectangle([bx0, by0, bx0 + dx - 96, by0 + dy - 104], radius=12, fill=255, outline=K, width=5)
+        p.centre(by0 + 10, en, f1, x=bx0 + (dx - 96) / 2)
+        p.centre(by0 + 66, hi, f2, x=bx0 + (dx - 96) / 2)
+        pin(p, x, y)
+    sx, sy = mpos(*START)
+    star(p, sx, sy, 62)
+    p.d.text((sx - 40, sy + 100), 'You are here · आप यहाँ हैं', font=F('Mukta-ExtraBold.ttf', 44), fill=K)
+
+def compass(p, x, y, R_=110):
+    f = F('Mukta-ExtraBold.ttf', 44)
+    for ang, lab in ((-90, 'N उ'), (0, 'E पू'), (90, 'S द'), (180, 'W प')):
+        a = math.radians(ang)
+        tip = (x + math.cos(a) * R_, y + math.sin(a) * R_)
+        side1 = (x + math.cos(a + 1.57) * 22, y + math.sin(a + 1.57) * 22)
+        side2 = (x + math.cos(a - 1.57) * 22, y + math.sin(a - 1.57) * 22)
+        p.d.polygon([tip, side1, side2], fill=K if ang == -90 else 255, outline=K)
+        p.d.line([tip, side1, side2, tip], fill=K, width=5)
+        p.d.text((x + math.cos(a) * (R_ + 62), y + math.sin(a) * (R_ + 50)), lab, font=f, fill=K, anchor='mm')
+
+def sheet_village():
+    p = Page()
+    p.frame('गाँव की सैर', 'Village Walk', 'तारे से शुरू करो, रास्ता पढ़ो और लिखो कहाँ पहुँचे!',
+            'Start at the star each time. Walk the blocks and write where you reach.')
+    draw_map(p)
+    y = 2470
+    fe, fh = F('Mukta-Bold.ttf', 50), F('Mukta-SemiBold.ttf', 44)
+    for i, trip in enumerate(TRIPS):
+        trip_end(trip)
+        en = ', then '.join(f'{n} {"block" if n == 1 else "blocks"} {DIRS[k][2]}' for n, k in trip)
+        hi = ', फिर '.join(f'{DIRS[k][3]} में {n}' for n, k in trip)
+        yy = y + i * 160
+        p.d.text((250, yy), f'{i + 1}. {en}', font=fe, fill=K)
+        p.d.text((300, yy + 62), hi, font=fh, fill=70)
+        p.run([(1560, yy + 70), (1880, yy + 70)], dash=18, gap=12, width=6)
+    compass(p, W - 330, 2720, 90)
+    return p
+
+# ---------------- 12. Picture sudoku ----------------
+def sudoku_solution(rnd):
+    base = [[0, 1, 2, 3], [2, 3, 0, 1], [1, 0, 3, 2], [3, 2, 1, 0]]
+    sym = list(range(4)); rnd.shuffle(sym)
+    bands = [0, 1]; rnd.shuffle(bands)
+    rows = [b * 2 + i for b in bands for i in rnd.sample([0, 1], 2)]
+    stacks = [0, 1]; rnd.shuffle(stacks)
+    cols = [b * 2 + i for b in stacks for i in rnd.sample([0, 1], 2)]
+    g = [[sym[base[r][c]] for c in cols] for r in rows]
+    if rnd.random() < 0.5:
+        g = [list(x) for x in zip(*g)]
+    return g
+
+def sudoku_count(g, limit=2):
+    for i in range(16):
+        r, c = divmod(i, 4)
+        if g[r][c] is None:
+            n = 0
+            for v in range(4):
+                if all(g[r][k] != v for k in range(4)) and all(g[k][c] != v for k in range(4)) and \
+                   all(g[rr][cc] != v for rr in range(r // 2 * 2, r // 2 * 2 + 2) for cc in range(c // 2 * 2, c // 2 * 2 + 2)):
+                    g[r][c] = v
+                    n += sudoku_count(g, limit - n)
+                    g[r][c] = None
+                    if n >= limit:
+                        break
+            return n
+    return 1
+
+def sudoku(rnd, givens):
+    while True:
+        sol = sudoku_solution(rnd)
+        puz = [row[:] for row in sol]
+        cells = list(range(16)); rnd.shuffle(cells)
+        for i in cells:
+            if sum(v is not None for row in puz for v in row) <= givens:
+                break
+            r, c = divmod(i, 4)
+            keep = puz[r][c]
+            puz[r][c] = None
+            if sudoku_count([row[:] for row in puz]) != 1:
+                puz[r][c] = keep
+        if sum(v is not None for row in puz for v in row) == givens:
+            return puz, sol
+
+def symbol(p, k, x, y, s):
+    """the four sudoku pictures, s = cell size"""
+    if k == 0:
+        p.lotus(x, y + s * 0.2, s * 0.5, w=max(4, int(s / 28)))
+    elif k == 1:
+        p.lazy_daisy(x, y, s * 0.3, 6, 0.3, w=max(4, int(s / 30)))
+    elif k == 2:
+        p.satin_leaf(x - s * 0.28, y + s * 0.22, math.radians(-40), s * 0.65, s * 0.3, w=max(3, int(s / 34)))
+    else:
+        u = s / 300
+        p.d.rounded_rectangle([x - 70 * u, y - 115 * u, x + 70 * u, y - 85 * u], radius=6, fill=255, outline=K, width=max(3, int(8 * u)))
+        p.d.rounded_rectangle([x - 70 * u, y + 85 * u, x + 70 * u, y + 115 * u], radius=6, fill=255, outline=K, width=max(3, int(8 * u)))
+        p.d.rectangle([x - 52 * u, y - 85 * u, x + 52 * u, y + 85 * u], fill=255, outline=K, width=max(3, int(8 * u)))
+        for yy in range(int(y - 75 * u), int(y + 80 * u), max(4, int(17 * u))):
+            p.d.line([(x - 52 * u, yy), (x + 52 * u, yy + 6 * u)], fill=G, width=max(2, int(5 * u)))
+
+SYM_NAMES = [('Lotus', 'कमल'), ('Flower', 'फूल'), ('Leaf', 'पत्ता'), ('Spool', 'रील')]
+
+def draw_sudoku(p, x0, y0, s, grid):
+    d = p.d
+    for r in range(4):
+        for c in range(4):
+            d.rectangle([x0 + c * s, y0 + r * s, x0 + (c + 1) * s, y0 + (r + 1) * s], outline=K, width=max(3, int(s / 50)))
+            if grid[r][c] is not None:
+                symbol(p, grid[r][c], x0 + c * s + s / 2, y0 + r * s + s / 2, s)
+    d.rectangle([x0, y0, x0 + 4 * s, y0 + 4 * s], outline=K, width=max(6, int(s / 18)))
+    d.line([(x0 + 2 * s, y0), (x0 + 2 * s, y0 + 4 * s)], fill=K, width=max(6, int(s / 18)))
+    d.line([(x0, y0 + 2 * s), (x0 + 4 * s, y0 + 2 * s)], fill=K, width=max(6, int(s / 18)))
+
+def sheet_sudoku(SD):
+    p = Page()
+    p.frame('चित्र सुडोकू', 'Picture Sudoku', 'हर लाइन, हर कॉलम और हर मोटे डिब्बे में चारों चित्र एक-एक बार!',
+            'Draw the missing pictures: each row, column and thick box has all four once.')
+    f1, f2 = F('Mukta-Bold.ttf', 44), F('Mukta-SemiBold.ttf', 40)
+    for k in range(4):
+        x = W / 2 + (k - 1.5) * 420
+        symbol(p, k, x, 1110, 170)
+        p.centre(1205, f'{SYM_NAMES[k][0]} · {SYM_NAMES[k][1]}', f1, x=x)
+    s = 190
+    labels = ['Easy · आसान', 'Medium · थोड़ा मुश्किल', 'Tricky · सबसे मुश्किल']
+    spots = [(W / 2 - 4 * s - 90, 1400), (W / 2 + 90, 1400), (W / 2 - 2 * s, 2300)]
+    for (puz, sol), (x0, y0), lab in zip(SD, spots, labels):
+        p.centre(y0 - 75, lab, F('Mukta-ExtraBold.ttf', 50), x=x0 + 2 * s)
+        draw_sudoku(p, x0, y0, s, puz)
+    return p
+
+# ---------------- answers for set 2 ----------------
+def sheet_answers_2(HM, DG, SD):
+    p = Page()
+    p.frame('उत्तर (भाग 2)', 'Answers, set 2', 'स्टॉल टीम के लिए: यह पन्ना काउंटर पर रखें', 'For the stall team: keep this one at the counter.', name_line=False)
+    title, body, bodyh = F('Mukta-ExtraBold.ttf', 50), F('Mukta-SemiBold.ttf', 42), F('Mukta-Regular.ttf', 40)
+    p.d.text((230, 990), '7. To the Health Camp', font=title, fill=K)
+    rows, cols, adj = HM
+    draw_rect_maze(p, 260, 1110, 60, rows, cols, adj, solution=14, wall=6)
+    # waste
+    x = W / 2 + 80
+    p.d.text((x, 990), '8. Sort the Waste', font=title, fill=K)
+    yy = 1070
+    for kind, head in (('wet', 'Wet · गीला (green bin)'), ('dry', 'Dry · सूखा (blue bin)')):
+        p.d.text((x, yy), head, font=F('Mukta-Bold.ttf', 44), fill=K); yy += 60
+        scratch = Page()
+        for fn in WASTE:
+            en, hi, k = fn(scratch, 300, 300)
+            if k == kind:
+                p.d.text((x + 30, yy), f'{en} · {hi}', font=body, fill=K); yy += 52
+        yy += 20
+    p.d.text((x, yy + 10), '10. Light It Up: a light bulb!', font=title, fill=K)
+    # dream word hunt
+    p.d.text((230, 1860), '9. Dream Big', font=title, fill=K)
+    g, placed = DG
+    draw_word_grid(p, 270, 1970, 66, g, placed, solution=True, size=38)
+    # village walk
+    p.d.text((x, 1860), '11. Village Walk', font=title, fill=K)
+    for i, trip in enumerate(TRIPS):
+        en, hi, _ = PLACES[trip_end(trip)]
+        p.d.text((x + 30, 1940 + i * 60), f'{i + 1}. {en} · {hi}', font=body, fill=K)
+    # sudoku
+    p.d.text((x, 2230), '12. Picture Sudoku', font=title, fill=K)
+    s = 92
+    for i, (puz, sol) in enumerate(SD):
+        draw_sudoku(p, x + 20 + (i % 2) * (4 * s + 60), 2320 + (i // 2) * (4 * s + 40), s, sol)
+    return p
+
+
 if __name__ == '__main__':
     random.seed(SEED)
     CM = circle_maze()
@@ -798,19 +1305,40 @@ if __name__ == '__main__':
     CW = make_crossword()
     perm = tangle()
     kinds = ['bag', 'saree', 'hoop', 'cushion']
-    sheets = [
+    set1 = [
         ('1-thread-the-needle-maze.png', sheet_hoop_maze(CM)),
         ('2-jute-to-the-mela-maze.png', sheet_jute_maze(RM)),
         ('3-word-hunt.png', sheet_word_hunt(WG)),
         ('4-craft-crossword.png', sheet_crossword(CW)),
         ('5-tangled-threads.png', sheet_threads(perm, kinds)),
         ('6-finish-the-kantha.png', sheet_mirror()),
-        ('answers.png', sheet_answers(CM, RM, WG, CW, perm, kinds)),
+        ('answers-1.png', sheet_answers(CM, RM, WG, CW, perm, kinds)),
     ]
-    imgs = []
-    for name, pg in sheets:
+    random.seed(SEED + 1)               # set 2 has its own random stream, so set 1 never changes
+    HM = rect_maze(cols=14, rows=11)
+    DG = word_grid(12, CAREERS)
+    rnd = random.Random(SEED + 2)
+    SD = [sudoku(rnd, g) for g in (9, 7, 5)]
+    set2 = [
+        ('7-health-camp-maze.png', sheet_health_maze(HM)),
+        ('8-sort-the-waste.png', sheet_waste()),
+        ('9-dream-big-word-hunt.png', sheet_dream(DG)),
+        ('10-light-it-up-dot-to-dot.png', sheet_bulb()),
+        ('11-village-walk-map.png', sheet_village()),
+        ('12-picture-sudoku.png', sheet_sudoku(SD)),
+        ('answers-2.png', sheet_answers_2(HM, DG, SD)),
+    ]
+    imgs = {}
+    for name, pg in set1 + set2:
         print('saved', pg.save(name))
-        imgs.append(pg.img.convert('RGB'))
-    pdf = os.path.join(out_dir, 'Utsav Hunar Ka activity sheets.pdf')
-    imgs[0].save(pdf, save_all=True, append_images=imgs[1:], resolution=300)
-    print('saved', pdf)
+        imgs[name] = pg.img.convert('RGB')
+
+    def pdf(title, names):
+        path = os.path.join(out_dir, title)
+        pages = [imgs[n] for n in names]
+        pages[0].save(path, save_all=True, append_images=pages[1:], resolution=300)
+        print('saved', path)
+    puzzles = [n for n, _ in set1 + set2 if not n.startswith('answers')]
+    pdf('Utsav Hunar Ka activity sheets.pdf', puzzles + ['answers-1.png', 'answers-2.png'])
+    pdf('Set 1 - kantha and jute.pdf', [n for n, _ in set1])
+    pdf('Set 2 - health, swachhata, GEM, power, village.pdf', [n for n, _ in set2])
