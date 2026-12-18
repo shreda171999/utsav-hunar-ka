@@ -23,7 +23,7 @@ pres.theme = { headFontFace: 'Kalam', bodyFontFace: 'Mukta' };
 function footer(dark) {
   return [
     { text: { text: 'NTPC FARAKKA CSR\nBASANT MELA 2026', options: { x: u(30), y: u(884), w: u(260), h: u(40), margin: 0, fontFace: 'Mukta', bold: true, fontSize: 13, charSpacing: 1.5, color: dark ? C.white : C.blue, lineSpacingMultiple: 1.0, valign: 'top' } } },
-    { image: { path: path.join(ROOT, 'src', dark ? 'logo-white.png' : 'logo.png'), x: u(426), y: u(878), w: u(86), h: u(58) } },
+    { image: { path: path.join(ROOT, 'src', dark ? 'logo-white.png' : 'logo.png'), x: u(24), y: u(18), w: u(70), h: u(47) } },
   ];
 }
 pres.defineSlideMaster({ title: 'Story dark', background: { color: C.ink }, objects: footer(true) });
