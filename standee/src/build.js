@@ -19,15 +19,19 @@ pres.author = 'NTPC Farakka CSR';
 pres.title = 'Stories of Change: NTPC Farakka CSR, Basant Mela 2026';
 pres.theme = { headFontFace: 'Kalam', bodyFontFace: 'Mukta' };
 
-// Two layouts: dark (photo and navy slides) and light (white slides). Footer and logo live on the layout.
-function footer(dark) {
+// Two layouts: dark (photo and navy slides) and light (white slides). Footer and logo live on the layout; the logo sits on a white card on dark and photo slides.
+function footer(dark, card = dark) {
   return [
     { text: { text: 'NTPC FARAKKA CSR\nBASANT MELA 2026', options: { x: u(30), y: u(884), w: u(260), h: u(40), margin: 0, fontFace: 'Mukta', bold: true, fontSize: 13, charSpacing: 1.5, color: dark ? C.white : C.blue, lineSpacingMultiple: 1.0, valign: 'top' } } },
-    { image: { path: path.join(ROOT, 'src', dark ? 'logo-white.png' : 'logo.png'), x: u(24), y: u(18), w: u(70), h: u(47) } },
+    // Big NTPC logo, top left. On dark and photo slides it sits on a white card so it stays visible over any picture.
+    card
+      ? { image: { path: path.join(ROOT, 'src', 'logo-card.png'), x: u(12), y: u(10), w: u(164), h: u(117) } }
+      : { image: { path: path.join(ROOT, 'src', 'logo.png'), x: u(18), y: u(14), w: u(152), h: u(103) } },
   ];
 }
 pres.defineSlideMaster({ title: 'Story dark', background: { color: C.ink }, objects: footer(true) });
 pres.defineSlideMaster({ title: 'Story light', background: { color: C.white }, objects: footer(false) });
+pres.defineSlideMaster({ title: 'Story photo', background: { color: C.white }, objects: footer(false, true) });
 
 function addText(slide, t, i) {
   const common = { x: u(t.x), y: u(t.y), w: u(t.w), h: u(t.h), margin: 0, isTextBox: true, valign: t.v || 'top', align: t.a || 'left', lineSpacingMultiple: t.lh || 1.0, fit: 'none', objectName: `Text ${i + 1}` };
@@ -47,7 +51,7 @@ let section = null;
 for (const s of slides) {
   const dark = s.style === 'A' || s.style === 'N';
   if (s.section !== section) { pres.addSection({ title: s.section }); section = s.section; }
-  const slide = pres.addSlide({ masterName: dark ? 'Story dark' : 'Story light', sectionTitle: s.section });
+  const slide = pres.addSlide({ masterName: dark ? 'Story dark' : s.style === 'B' ? 'Story photo' : 'Story light', sectionTitle: s.section });
   if (s.hidden) slide.hidden = true;
 
   // photo layer as the slide background (Format Background > Picture to swap it)
